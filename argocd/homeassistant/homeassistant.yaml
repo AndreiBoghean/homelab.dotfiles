@@ -16,6 +16,8 @@ spec:
           storageClass: home-assistant-manual
           accessMode: ReadWriteOnce
           size: 8Gi
+        ingress:
+          external: true
   destination:
     server: https://kubernetes.default.svc   
     namespace: home-assistant
