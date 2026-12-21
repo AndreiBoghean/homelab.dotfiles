@@ -24,8 +24,9 @@ spec:
         # hostNetwork: true
         configuration:
           enabled: true
-          trusted_proxies:
-            - 127.0.0.1/8
+          forceInit: true
+          # trusted_proxies:
+          #   - 127.0.0.1/8
   destination:
     server: https://kubernetes.default.svc   
     namespace: home-assistant
