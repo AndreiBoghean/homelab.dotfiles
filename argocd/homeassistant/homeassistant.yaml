@@ -18,6 +18,10 @@ spec:
           size: 8Gi
         ingress:
           external: true
+        hostPort:
+          enabled: true
+          port: 8123
+        hostNetwork: true
   destination:
     server: https://kubernetes.default.svc   
     namespace: home-assistant
@@ -40,7 +44,7 @@ spec:
       match: Host(`homeassistant.andreiboghean.com`)
       services:
         - name: home-assistant
-          port: 8080
+          port: 8123
   tls:
     certResolver: default
 
