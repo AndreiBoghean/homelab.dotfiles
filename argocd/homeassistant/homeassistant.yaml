@@ -1,0 +1,68 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: home-assistant
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: http://pajikos.github.io/home-assistant-helm-chart/
+    targetRevision: 0.3.98
+    chart: home-assistant
+    helm:
+      valuesObject:
+        persistence:
+          enabled: true
+          storageClass: home-assistant-manual
+          accessMode: ReadWriteOnce
+          size: 8Gi
+  destination:
+    server: https://kubernetes.default.svc   
+    namespace: home-assistant
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+
+---
+
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: home-assistant-ingress
+  namespace: home-assistant
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`homeassistant.andreiboghean.com`)
+      services:
+        - name: home-assistant
+          port: 8123
+  tls:
+    certResolver: default
+
+---
+# ########################################################## PERSISTENT VOLUME
+
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: home-assistant-config
+spec:
+  storageClassName: home-assistant-manual
+  capacity:
+    storage: 8Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  local:
+    path: /mnt/kubePVs/home-assistant
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - nixos-server
