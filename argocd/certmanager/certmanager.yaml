@@ -1,0 +1,21 @@
+# ########################################################## MAIN APP
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: certman
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: oci://quay.io/jetstack/charts/cert-manager:v1.22.0
+    targetRevision: v1.22.0
+    chart: cert-manager
+    helm:
+      valuesObject:
+        # rbac:
+  destination:
+    server: https://kubernetes.default.svc   
+    namespace: cert-manager
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
