@@ -5,4 +5,4 @@ metadata:
 
 spec:
   defaultCertificate:
-    secretName: tls-cert-oct26
+    secretName: tls-cert-dec26

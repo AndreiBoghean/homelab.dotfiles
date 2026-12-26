@@ -1,18 +1,22 @@
-apiVersion: traefik.io/v1alpha1
-kind: IngressRoute
+###################################### helm chart config
+
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
 metadata:
-  name: traefik-dashboard
+  name: traefik
   namespace: kube-system
 spec:
-  entryPoints:
-  - web
-  routes:
-  - match: Host(`Never!!`) && (PathPrefix(`/dashboard`) || PathPrefix(`/api`))
-    kind: Rule
-    services:
-    - name: api@internal
-      kind: TraefikService
+  valuesContent: |-
+    ports:
+      interwebsecure: 
+        port: 9443
+        expose:
+          default: true
+        exposedPort: 9443
 
+---
+
+###################################### ingress
 
 # HTTPS route with authentication
 apiVersion: traefik.io/v1alpha1
@@ -24,10 +28,8 @@ spec:
   entryPoints:
     - websecure
   routes:
-    - match: Host(`andreiboghean.com`) && (PathPrefix(`/dashboard`) || PathPrefix(`/api`))
+    - match: Host(`traefik.andreiboghean.com`)
       kind: Rule
       services:
         - name: api@internal
           kind: TraefikService
-  tls:
-    secretName: tls-cert-oct26
